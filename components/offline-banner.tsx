@@ -2,10 +2,12 @@ import { Text } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { useNetworkStatus } from "@/hooks/use-network-status";
-import { colors, fonts } from "@/theme/tokens";
+import { fonts } from "@/theme/tokens";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export function OfflineBanner() {
   const isOnline = useNetworkStatus();
+  const { theme } = useTheme();
 
   if (isOnline) return null;
 
@@ -14,9 +16,9 @@ export function OfflineBanner() {
       entering={FadeIn.duration(180)}
       exiting={FadeOut.duration(150)}
       style={{
-        backgroundColor: colors.destructiveSoft,
+        backgroundColor: theme.destructiveSoft,
         borderBottomWidth: 1,
-        borderColor: "rgba(255,59,48,0.25)",
+        borderColor: theme.destructive,
         paddingVertical: 8,
         paddingHorizontal: 16,
       }}
@@ -24,7 +26,7 @@ export function OfflineBanner() {
       <Text
         selectable
         style={{
-          color: colors.destructive,
+          color: theme.destructive,
           fontFamily: fonts.arabic,
           textAlign: "center",
         }}

@@ -47,7 +47,7 @@ export default function OnboardingScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
       <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", paddingHorizontal: 20 }}>
         <Pressable onPress={() => void finish()} hitSlop={12}>
-          <Text style={{ color: colors.muted, fontFamily: fonts.arabic, fontSize: 15 }}>{t("skip")}</Text>
+          <Text style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, fontSize: 15 }}>{t("skip")}</Text>
         </Pressable>
         <View style={{ flexDirection: isRTL ? "row-reverse" : "row", gap: 6 }}>
           {slides.map((_, dotIndex) => (

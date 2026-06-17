@@ -10,17 +10,17 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { MibyanLogo } from "@/components/mibyan-logo";
-import { colors } from "@/theme/tokens";
+import { brand, colors } from "@/theme/tokens";
 
 const orbitColors = [
   colors.primary,
   colors.primaryGlow,
   colors.primarySoft,
-  "#E0C58D",
-  "#8DB9FF",
-  "#C99B54",
-  "#AFCBFF",
-  "#F0D8A3",
+  brand.orbitalGold,
+  brand.atlasBlue,
+  colors.primary,
+  brand.atlasBlueSoft,
+  brand.cream,
 ];
 
 function OrbitDot({ index, reducedMotion }: { index: number; reducedMotion: boolean }) {
@@ -66,7 +66,7 @@ function OrbitDot({ index, reducedMotion }: { index: number; reducedMotion: bool
           borderRadius: 14,
           backgroundColor: orbitColors[index],
           borderWidth: 1,
-          borderColor: "rgba(255,255,255,0.24)",
+          borderColor: colors.borderStrong,
         },
         style,
       ]}
@@ -117,7 +117,7 @@ export function AgentUnification({ compact = false }: { compact?: boolean }) {
             width: compact ? 104 : 132,
             height: compact ? 104 : 132,
             borderRadius: compact ? 52 : 66,
-            backgroundColor: "rgba(212,175,111,0.12)",
+            backgroundColor: colors.primarySoft,
           },
           pulseStyle,
         ]}

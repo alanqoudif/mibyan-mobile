@@ -24,7 +24,7 @@ export default function SettingsScreen() {
   const queryClient = useQueryClient();
   const { t, isRTL, locale, setLocale } = useLocale();
   const { colors, shadow } = useColors();
-  const { isDark, setPreference } = useThemePreference();
+  const { preference, setPreference } = useThemePreference();
   const [nameDraft, setNameDraft] = useState("");
   const [notifications, setNotifications] = useState(true);
 
@@ -138,9 +138,100 @@ export default function SettingsScreen() {
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 24, gap: 22 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 24, gap: 20 }}
     >
       <AnimatedListItem index={0}>
+        <View
+          style={{
+            borderRadius: radius.xl,
+            backgroundColor: colors.elevated,
+            borderWidth: 1,
+            borderColor: colors.border,
+            padding: 14,
+            gap: 14,
+            boxShadow: shadow.soft,
+            borderCurve: "continuous",
+          }}
+        >
+          <View style={{ gap: 6 }}>
+            <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, fontSize: 14, textAlign: isRTL ? "right" : "left", lineHeight: 22 }}>
+              اضبط حسابك، المظهر، اللغة، وطريقة استخدام التطبيق من مكان واحد.
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={() => {
+              impact();
+              router.replace("/chat");
+            }}
+            style={{
+              minHeight: 46,
+              borderRadius: radius.lg,
+              backgroundColor: colors.foreground,
+              flexDirection: isRTL ? "row-reverse" : "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              borderCurve: "continuous",
+            }}
+          >
+            <SFSymbol name={isRTL ? "chevron.right" : "chevron.left"} size={16} tintColor={colors.background} />
+            <Text selectable style={{ color: colors.background, fontFamily: fonts.arabicBold, fontSize: 15 }}>
+              {t("backToChat")}
+            </Text>
+          </Pressable>
+        </View>
+      </AnimatedListItem>
+
+      <AnimatedListItem index={1}>
+        <SettingsSection title={t("appearance")} colors={colors} isRTL={isRTL} shadow={shadow.soft}>
+          <View style={{ gap: 10 }}>
+            <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, fontSize: 14, textAlign: isRTL ? "right" : "left" }}>
+              اختر مظهر التطبيق. هذا هو المكان الرئيسي للتحكم بالوضع النهاري والليلي.
+            </Text>
+            <View
+              style={{
+                flexDirection: isRTL ? "row-reverse" : "row",
+                gap: 8,
+                borderRadius: radius.lg,
+                backgroundColor: colors.control,
+                padding: 4,
+                borderCurve: "continuous",
+              }}
+            >
+              {[
+                { key: "light", label: t("lightMode") },
+                { key: "dark", label: t("darkMode") },
+                { key: "system", label: t("autoMode") },
+              ].map((item) => {
+                const active = preference === item.key;
+                return (
+                  <Pressable
+                    key={item.key}
+                    onPress={() => void setPreference(item.key as "light" | "dark" | "system")}
+                    style={{
+                      flex: 1,
+                      minHeight: 42,
+                      borderRadius: radius.md,
+                      backgroundColor: active ? colors.foreground : "transparent",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingHorizontal: 8,
+                      borderCurve: "continuous",
+                    }}
+                  >
+                    <Text selectable style={{ color: active ? colors.background : colors.foreground, fontFamily: fonts.arabicBold, fontSize: 13, textAlign: "center" }}>
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </SettingsSection>
+      </AnimatedListItem>
+
+      <AnimatedListItem index={2}>
         <SettingsSection title={t("account")} colors={colors} isRTL={isRTL}>
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 14, paddingVertical: 4 }}>
             <Pressable onPress={pickAvatar} disabled={isGuest}>
@@ -170,7 +261,7 @@ export default function SettingsScreen() {
               <Text selectable style={{ color: colors.foreground, fontFamily: fonts.arabicBold, fontSize: 20 }}>
                 {displayName}
               </Text>
-              <Text selectable style={{ color: colors.muted, fontFamily: fonts.body, textAlign: isRTL ? "right" : "left" }}>
+              <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.body, textAlign: isRTL ? "right" : "left" }}>
                 {email}
               </Text>
               <Text selectable style={{ color: colors.primaryGlow, fontFamily: fonts.arabic, fontSize: 13 }}>
@@ -187,7 +278,7 @@ export default function SettingsScreen() {
                   value={nameDraft}
                   onChangeText={setNameDraft}
                   placeholder={t("editName")}
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={colors.mutedForeground}
                   textAlign={isRTL ? "right" : "left"}
                   style={{
                     flex: 1,
@@ -196,6 +287,7 @@ export default function SettingsScreen() {
                     backgroundColor: colors.controlPressed,
                     color: colors.foreground,
                     fontFamily: isRTL ? fonts.arabic : fonts.body,
+                    fontSize: 16,
                     paddingHorizontal: 12,
                     borderCurve: "continuous",
                   }}
@@ -224,34 +316,26 @@ export default function SettingsScreen() {
         </SettingsSection>
       </AnimatedListItem>
 
-      <AnimatedListItem index={1}>
+      <AnimatedListItem index={3}>
         <SettingsSection title={t("usage")} colors={colors} isRTL={isRTL}>
           <View style={{ minHeight: 44, flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
             <SFSymbol name="chart.bar.fill" size={20} tintColor={colors.primary} />
             <Text selectable style={{ flex: 1, color: colors.foreground, fontFamily: fonts.arabicBold, textAlign: isRTL ? "right" : "left" }}>
               {t("messagesThisMonth")}
             </Text>
-            <Text selectable style={{ color: colors.muted, fontFamily: fonts.body, fontVariant: ["tabular-nums"] }}>
+            <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.body, fontVariant: ["tabular-nums"] }}>
               {isGuest ? "—" : (usageQuery.data ?? "…")}
             </Text>
           </View>
         </SettingsSection>
       </AnimatedListItem>
 
-      <AnimatedListItem index={2}>
+      <AnimatedListItem index={4}>
         <SettingsSection title={t("preferences")} colors={colors} isRTL={isRTL}>
           <ToggleRow
             title={t("notifications")}
             value={notifications}
             onValueChange={setNotifications}
-            colors={colors}
-            isRTL={isRTL}
-          />
-          <RowSeparator colors={colors} />
-          <ToggleRow
-            title={t("darkMode")}
-            value={isDark}
-            onValueChange={(value) => void setPreference(value ? "dark" : "light")}
             colors={colors}
             isRTL={isRTL}
           />
@@ -277,6 +361,8 @@ export default function SettingsScreen() {
             alignItems: "center",
             justifyContent: "center",
             gap: 8,
+            borderWidth: 1,
+            borderColor: colors.border,
             borderCurve: "continuous",
             boxShadow: shadow.soft,
           }}
@@ -296,18 +382,20 @@ function SettingsSection({
   children,
   colors,
   isRTL,
+  shadow,
 }: {
   title: string;
   children: React.ReactNode;
   colors: ReturnType<typeof useColors>["colors"];
   isRTL: boolean;
+  shadow?: string;
 }) {
   return (
     <View style={{ gap: 8 }}>
       <Text
         selectable
         style={{
-          color: colors.muted,
+          color: colors.secondaryForeground,
           fontFamily: fonts.arabicBold,
           fontSize: 13,
           textAlign: isRTL ? "right" : "left",
@@ -320,8 +408,11 @@ function SettingsSection({
         style={{
           borderRadius: radius.xl,
           backgroundColor: colors.elevated,
+          borderWidth: 1,
+          borderColor: colors.border,
           paddingHorizontal: 14,
           paddingVertical: 12,
+          boxShadow: shadow,
           borderCurve: "continuous",
         }}
       >

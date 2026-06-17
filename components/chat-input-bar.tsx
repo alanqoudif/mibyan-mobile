@@ -65,7 +65,7 @@ export function ChatInputBar({
           value={value}
           onChangeText={onChangeText}
           placeholder="اسأل مبيان"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.mutedForeground}
           multiline
           textAlign="right"
           style={{

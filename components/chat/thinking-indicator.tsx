@@ -38,7 +38,7 @@ export function ThinkingIndicator({ label, isRTL = true, inline = false }: Think
                 width: 6,
                 height: 6,
                 borderRadius: 3,
-                backgroundColor: colors.muted,
+                backgroundColor: colors.mutedForeground,
                 opacity: 0.4 + dot * 0.25,
               }}
             />
@@ -47,7 +47,7 @@ export function ThinkingIndicator({ label, isRTL = true, inline = false }: Think
         <Text
           selectable
           style={{
-            color: colors.muted,
+            color: colors.secondaryForeground,
             fontFamily: isRTL ? fonts.arabic : fonts.body,
             fontSize: 14,
           }}

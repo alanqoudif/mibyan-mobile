@@ -61,7 +61,7 @@ export default function ProjectDetailScreen() {
                 {projectQuery.data?.title || "مشروع"}
               </Text>
             </View>
-            <Text selectable style={{ color: colors.muted, fontFamily: fonts.arabic, textAlign: "right" }}>
+            <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, textAlign: "right" }}>
               آخر تحديث {projectQuery.data ? relativeArabicTime(projectQuery.data.updated_at) : ""}
             </Text>
           </Animated.View>

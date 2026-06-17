@@ -1,126 +1,225 @@
-import { PlatformColor } from "react-native";
+type ThemeMode = "light" | "dark";
 
-export const native = {
-  background: PlatformColor("systemBackground"),
-  secondaryBackground: PlatformColor("secondarySystemBackground"),
-  tertiaryBackground: PlatformColor("tertiarySystemBackground"),
-  groupedBackground: PlatformColor("systemGroupedBackground"),
-  label: PlatformColor("label"),
-  secondaryLabel: PlatformColor("secondaryLabel"),
-  tertiaryLabel: PlatformColor("tertiaryLabel"),
-  separator: PlatformColor("separator"),
-  fill: PlatformColor("systemFill"),
-  blue: PlatformColor("systemBlue"),
-  red: PlatformColor("systemRed"),
+function hexToRgb(hex: string) {
+  const normalized = hex.replace("#", "");
+  const value = normalized.length === 3
+    ? normalized
+        .split("")
+        .map((char) => char + char)
+        .join("")
+    : normalized;
+
+  const int = Number.parseInt(value, 16);
+  return {
+    r: (int >> 16) & 255,
+    g: (int >> 8) & 255,
+    b: int & 255,
+  };
+}
+
+function withAlpha(hex: string, alpha: number) {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+export const lightTheme = {
+  background: "#FCFCFD",
+  foreground: "#1A1A22",
+  card: "#FFFFFF",
+  cardForeground: "#1A1A22",
+  popover: "#FFFFFF",
+  popoverForeground: "#1A1A22",
+  primary: "#1C1C24",
+  primaryForeground: "#FCFCFD",
+  secondary: "#F2F2F5",
+  secondaryForeground: "#22222B",
+  muted: "#F2F2F5",
+  mutedForeground: "#71717F",
+  accent: "#EDEDF1",
+  accentForeground: "#22222B",
+  destructive: "#E5484D",
+  destructiveForeground: "#FFFFFF",
+  border: "#E3E3E8",
+  input: "#EAEAEF",
+  ring: "#3F3F4A",
+  sidebar: "#F7F7F9",
+  sidebarForeground: "#2A2A33",
+  sidebarBorder: "#E3E3E8",
 } as const;
 
-export type AppShadows = {
-  soft: string;
-  input: string;
-  button: string;
-  bubble: string;
-};
+export const darkTheme = {
+  background: "#08090C",
+  foreground: "#E6E8EE",
+  card: "#101218",
+  cardForeground: "#E6E8EE",
+  popover: "#101218",
+  popoverForeground: "#E6E8EE",
+  primary: "#E6E8EE",
+  primaryForeground: "#08090C",
+  secondary: "#1C1F28",
+  secondaryForeground: "#E6E8EE",
+  muted: "#1C1F28",
+  mutedForeground: "#8A8D98",
+  accent: "#252936",
+  accentForeground: "#E6E8EE",
+  destructive: "#FF5C61",
+  destructiveForeground: "#FFFFFF",
+  border: "#1C1F28",
+  input: "#1C1F28",
+  ring: "#E6E8EE",
+  sidebar: "#0A0B0F",
+  sidebarForeground: "#E6E8EE",
+  sidebarBorder: "#1C1F28",
+} as const;
 
-export type AppColors = {
-  bg: string;
-  card: string;
-  elevated: string;
-  border: string;
-  foreground: string;
-  secondaryForeground: string;
-  muted: string;
-  tertiary: string;
-  primary: string;
-  primaryGlow: string;
-  primarySoft: string;
-  destructive: string;
-  destructiveSoft: string;
-  success: string;
-  surface: string;
-  input: string;
-  userBubble: string;
-  assistantBubble: string;
-  control: string;
-  controlPressed: string;
-  inverseForeground: string;
-};
+export const brand = {
+  atlasBlue: "#5B8DEF",
+  atlasBlueSoft: "#9CC2F5",
+  orbitalGold: "#E0B86B",
+  cream: "#F4F1EA",
+} as const;
 
-export const lightColors: AppColors = {
-  bg: "#FFFFFF",
-  card: "#F2F2F7",
-  elevated: "#FFFFFF",
-  border: "rgba(60,60,67,0.12)",
-  foreground: "#1C1C1E",
-  secondaryForeground: "rgba(28,28,30,0.72)",
-  muted: "rgba(60,60,67,0.58)",
-  tertiary: "rgba(60,60,67,0.34)",
-  primary: "#A37F3D",
-  primaryGlow: "#D4AF6F",
-  primarySoft: "rgba(163,127,61,0.14)",
-  destructive: "#FF3B30",
-  destructiveSoft: "rgba(255,59,48,0.12)",
-  success: "#34C759",
-  surface: "#FFFFFF",
-  input: "#F4F4F5",
-  userBubble: "#F0F0F0",
-  assistantBubble: "transparent",
-  control: "#F4F4F5",
-  controlPressed: "#E8E8EA",
-  inverseForeground: "#FFFFFF",
-};
+export const gradients = {
+  primary: [brand.orbitalGold, brand.atlasBlue],
+  aurora: [brand.atlasBlue, brand.atlasBlueSoft, brand.orbitalGold],
+} as const;
 
-export const darkColors: AppColors = {
-  bg: "#0D0D0D",
-  card: "#1A1A1A",
-  elevated: "#1A1A1A",
-  border: "rgba(255,255,255,0.08)",
-  foreground: "#F5F5F5",
-  secondaryForeground: "rgba(245,245,245,0.72)",
-  muted: "rgba(245,245,245,0.48)",
-  tertiary: "rgba(245,245,245,0.28)",
-  primary: "#C9A227",
-  primaryGlow: "#E0BC5A",
-  primarySoft: "rgba(201,162,39,0.16)",
-  destructive: "#FF453A",
-  destructiveSoft: "rgba(255,69,58,0.14)",
-  success: "#30D158",
-  surface: "#0D0D0D",
-  input: "#1A1A1A",
-  userBubble: "#2A2A2A",
-  assistantBubble: "transparent",
-  control: "#1A1A1A",
-  controlPressed: "#252525",
-  inverseForeground: "#0D0D0D",
-};
+const lightShadows = {
+  glow: `0 20px 80px -20px ${withAlpha(brand.atlasBlue, 0.25)}`,
+  card: `0 8px 30px -12px ${withAlpha(lightTheme.foreground, 0.12)}`,
+  soft: `0 2px 12px ${withAlpha(lightTheme.foreground, 0.07)}`,
+  input: `0 8px 24px ${withAlpha(lightTheme.foreground, 0.1)}`,
+  button: `0 1px 4px ${withAlpha(lightTheme.foreground, 0.08)}`,
+  bubble: `0 1px 10px ${withAlpha(lightTheme.foreground, 0.06)}`,
+} as const;
 
-/** @deprecated Use useColors() from theme provider */
-export const colors = lightColors;
+const darkShadows = {
+  glow: `0 20px 80px -20px ${withAlpha(brand.atlasBlue, 0.22)}`,
+  card: `0 8px 30px -12px ${withAlpha(darkTheme.background, 0.55)}`,
+  soft: `0 2px 12px ${withAlpha(darkTheme.background, 0.35)}`,
+  input: `0 8px 24px ${withAlpha(darkTheme.background, 0.45)}`,
+  button: `0 1px 4px ${withAlpha(darkTheme.background, 0.3)}`,
+  bubble: `0 1px 10px ${withAlpha(darkTheme.background, 0.25)}`,
+} as const;
+
+export const shadows = lightShadows;
 
 export const fonts = {
-  arabic: "Tajawal_500Medium",
+  arabic: "Tajawal_400Regular",
+  arabicMedium: "Tajawal_500Medium",
   arabicBold: "Tajawal_700Bold",
+  brand: "Tajawal_700Bold",
   body: "Inter_400Regular",
   bodySemiBold: "Inter_600SemiBold",
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 24,
+  sm: 6,
+  md: 10,
+  lg: 14,
+  xl: 18,
+  "2xl": 22,
   pill: 999,
 } as const;
 
-export const shadows = {
-  soft: "0 2px 12px rgba(15,23,42,0.07)",
-  input: "0 8px 24px rgba(15,23,42,0.10)",
-  button: "0 1px 4px rgba(15,23,42,0.08)",
-  bubble: "0 1px 10px rgba(15,23,42,0.06)",
+export const native = {
+  background: lightTheme.background,
+  secondaryBackground: lightTheme.secondary,
+  tertiaryBackground: lightTheme.accent,
+  groupedBackground: lightTheme.sidebar,
+  label: lightTheme.foreground,
+  secondaryLabel: lightTheme.mutedForeground,
+  tertiaryLabel: withAlpha(lightTheme.foreground, 0.55),
+  separator: lightTheme.border,
+  fill: lightTheme.input,
+  blue: brand.atlasBlue,
+  red: lightTheme.destructive,
 } as const;
 
-export const darkShadows = {
-  soft: "0 2px 12px rgba(0,0,0,0.35)",
-  input: "0 8px 24px rgba(0,0,0,0.45)",
-  button: "0 1px 4px rgba(0,0,0,0.3)",
-  bubble: "0 1px 10px rgba(0,0,0,0.25)",
-} as const;
+export type BaseTheme = {
+  background: string;
+  foreground: string;
+  card: string;
+  cardForeground: string;
+  popover: string;
+  popoverForeground: string;
+  primary: string;
+  primaryForeground: string;
+  secondary: string;
+  secondaryForeground: string;
+  muted: string;
+  mutedForeground: string;
+  accent: string;
+  accentForeground: string;
+  destructive: string;
+  destructiveForeground: string;
+  border: string;
+  input: string;
+  ring: string;
+  sidebar: string;
+  sidebarForeground: string;
+  sidebarBorder: string;
+};
+export type AppShadows = typeof lightShadows;
+
+export type AppTheme = BaseTheme & {
+  bg: string;
+  elevated: string;
+  foregroundSecondary: string;
+  secondaryForegroundSoft: string;
+  mutedForegroundSoft: string;
+  primarySoft: string;
+  primaryGlow: string;
+  destructiveSoft: string;
+  success: string;
+  surface: string;
+  userBubble: string;
+  assistantBubble: string;
+  control: string;
+  controlPressed: string;
+  inverseForeground: string;
+  sidebarMuted: string;
+  avatarBackground: string;
+  overlay: string;
+  borderStrong: string;
+  cardShadow: string;
+};
+
+function buildTheme(mode: ThemeMode): AppTheme {
+  const base = mode === "dark" ? darkTheme : lightTheme;
+  const shadowTokens = mode === "dark" ? darkShadows : lightShadows;
+
+  return {
+    ...base,
+    bg: base.background,
+    elevated: base.card,
+    foregroundSecondary: base.cardForeground,
+    secondaryForegroundSoft: withAlpha(base.secondaryForeground, mode === "dark" ? 0.84 : 0.74),
+    mutedForegroundSoft: withAlpha(base.mutedForeground, mode === "dark" ? 0.84 : 0.88),
+    primarySoft: withAlpha(mode === "dark" ? brand.atlasBlue : base.primary, mode === "dark" ? 0.2 : 0.08),
+    primaryGlow: mode === "dark" ? brand.atlasBlueSoft : brand.orbitalGold,
+    destructiveSoft: withAlpha(base.destructive, mode === "dark" ? 0.18 : 0.12),
+    success: mode === "dark" ? brand.atlasBlueSoft : brand.atlasBlue,
+    surface: base.background,
+    userBubble: mode === "dark" ? base.accent : base.secondary,
+    assistantBubble: "transparent",
+    control: base.secondary,
+    controlPressed: base.accent,
+    inverseForeground: base.primaryForeground,
+    sidebarMuted: withAlpha(base.sidebarForeground, 0.72),
+    avatarBackground: base.muted,
+    overlay: withAlpha(mode === "dark" ? darkTheme.background : lightTheme.foreground, 0.35),
+    borderStrong: withAlpha(base.border, 0.96),
+    cardShadow: shadowTokens.card,
+  };
+}
+
+export function resolveTheme(mode: ThemeMode) {
+  return buildTheme(mode);
+}
+
+export function resolveShadows(mode: ThemeMode) {
+  return mode === "dark" ? darkShadows : lightShadows;
+}
+
+export const colors = resolveTheme("light");

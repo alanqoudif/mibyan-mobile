@@ -83,7 +83,7 @@ export function ChatComposer({
           value={value}
           onChangeText={onChangeText}
           placeholder={t("typeMessage")}
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.mutedForeground}
           multiline
           textAlign={isRTL ? "right" : "left"}
           style={{

@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeInLeft,
+  FadeInRight,
+  FadeOutLeft,
+  FadeOutRight,
+  LinearTransition,
+} from "react-native-reanimated";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -20,6 +28,8 @@ WebBrowser.maybeCompleteAuthSession();
 const redirectUri = `${process.env.EXPO_PUBLIC_APP_SCHEME ?? "mibyan"}://auth/callback`;
 
 export default function AuthScreen() {
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState<"google" | "signin" | "signup" | "guest" | null>(null);
@@ -28,6 +38,8 @@ export default function AuthScreen() {
   const { t, isRTL } = useLocale();
   const { colors, shadow } = useColors();
   const insets = useSafeAreaInsets();
+  const isSignup = authMode === "signup";
+  const modeIndicatorSide = isRTL ? (isSignup ? 4 : "50%") : isSignup ? "50%" : 4;
 
   async function startGoogle() {
     impact();
@@ -57,7 +69,7 @@ export default function AuthScreen() {
 
   async function submit(mode: "signin" | "signup") {
     impact();
-    if (!email.trim() || password.length < 6) {
+    if (!email.trim() || password.length < 6 || (mode === "signup" && !fullName.trim())) {
       showToast(t("connectionError"));
       return;
     }
@@ -66,7 +78,17 @@ export default function AuthScreen() {
     const authCall =
       mode === "signin"
         ? supabase.auth.signInWithPassword({ email: email.trim(), password })
-        : supabase.auth.signUp({ email: email.trim(), password });
+        : supabase.auth.signUp({
+            email: email.trim(),
+            password,
+            options: {
+              data: {
+                full_name: fullName.trim(),
+                name: fullName.trim(),
+                username: fullName.trim(),
+              },
+            },
+          });
 
     const { error } = await authCall;
     setLoading(null);
@@ -97,19 +119,7 @@ export default function AuthScreen() {
         }}
       >
         <Animated.View entering={FadeIn.duration(300)} style={{ alignItems: "center", gap: 18 }}>
-          <View
-            style={{
-              width: 104,
-              height: 104,
-              borderRadius: 52,
-              backgroundColor: colors.control,
-              alignItems: "center",
-              justifyContent: "center",
-              borderCurve: "continuous",
-            }}
-          >
-            <MibyanLogo size={76} />
-          </View>
+          <MibyanLogo size={92} />
           <View style={{ alignItems: "center", gap: 8 }}>
             <Text
               selectable
@@ -126,18 +136,77 @@ export default function AuthScreen() {
             <Text
               selectable
               style={{
-                color: colors.muted,
+                color: colors.secondaryForeground,
                 fontFamily: isRTL ? fonts.arabic : fonts.body,
                 fontSize: 16,
                 textAlign: "center",
               }}
             >
-              {t("tagline")}
+              {authMode === "signup" ? t("authCreateHint") : t("authLoginHint")}
             </Text>
           </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(90).duration(260)} style={{ gap: 12 }}>
+          <View
+            style={{
+              flexDirection: isRTL ? "row-reverse" : "row",
+              backgroundColor: colors.card,
+              borderRadius: radius.pill,
+              borderWidth: 1,
+              borderColor: colors.border,
+              padding: 4,
+              gap: 6,
+              borderCurve: "continuous",
+              position: "relative",
+            }}
+          >
+            <Animated.View
+              layout={LinearTransition.duration(220)}
+              style={{
+                position: "absolute",
+                top: 4,
+                bottom: 4,
+                width: "48.5%",
+                borderRadius: radius.pill,
+                backgroundColor: colors.foreground,
+                left: modeIndicatorSide as never,
+              }}
+            />
+            <Pressable
+              onPress={() => setAuthMode("signin")}
+              style={{
+                flex: 1,
+                minHeight: 42,
+                borderRadius: radius.pill,
+                alignItems: "center",
+                justifyContent: "center",
+                borderCurve: "continuous",
+                zIndex: 1,
+              }}
+            >
+              <Text selectable style={{ color: authMode === "signin" ? colors.background : colors.foreground, fontFamily: fonts.arabicBold, fontSize: 15 }}>
+                {t("login")}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setAuthMode("signup")}
+              style={{
+                flex: 1,
+                minHeight: 42,
+                borderRadius: radius.pill,
+                alignItems: "center",
+                justifyContent: "center",
+                borderCurve: "continuous",
+                zIndex: 1,
+              }}
+            >
+              <Text selectable style={{ color: authMode === "signup" ? colors.background : colors.foreground, fontFamily: fonts.arabicBold, fontSize: 15 }}>
+                {t("createAccount")}
+              </Text>
+            </Pressable>
+          </View>
+
           <Pressable
             onPress={startGoogle}
             disabled={Boolean(loading)}
@@ -179,91 +248,110 @@ export default function AuthScreen() {
             </Text>
           </Pressable>
 
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t("email")}
-            placeholderTextColor={colors.muted}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            textAlign={isRTL ? "right" : "left"}
-            style={{
-              minHeight: 52,
-              borderRadius: radius.xl,
-              borderWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: colors.input,
-              color: colors.foreground,
-              fontFamily: isRTL ? fonts.arabic : fonts.body,
-              paddingHorizontal: 14,
-              borderCurve: "continuous",
-            }}
-          />
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder={t("password")}
-            placeholderTextColor={colors.muted}
-            secureTextEntry
-            textAlign={isRTL ? "right" : "left"}
-            style={{
-              minHeight: 52,
-              borderRadius: radius.xl,
-              borderWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: colors.input,
-              color: colors.foreground,
-              fontFamily: isRTL ? fonts.arabic : fonts.body,
-              paddingHorizontal: 14,
-              borderCurve: "continuous",
-            }}
-          />
-          <View style={{ flexDirection: isRTL ? "row-reverse" : "row", gap: 10 }}>
-            <Pressable
-              onPress={() => submit("signin")}
-              disabled={Boolean(loading)}
+          <Animated.View
+            key={authMode}
+            entering={isSignup ? FadeInLeft.duration(220) : FadeInRight.duration(220)}
+            exiting={isSignup ? FadeOutLeft.duration(180) : FadeOutRight.duration(180)}
+            layout={LinearTransition.duration(220)}
+            style={{ gap: 12 }}
+          >
+            {isSignup ? (
+              <TextInput
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder={t("fullName")}
+                placeholderTextColor={colors.mutedForeground}
+                textAlign={isRTL ? "right" : "left"}
+                style={{
+                  minHeight: 52,
+                  borderRadius: radius.xl,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  backgroundColor: colors.input,
+                  color: colors.foreground,
+                  fontFamily: isRTL ? fonts.arabic : fonts.body,
+                  fontSize: 16,
+                  paddingHorizontal: 14,
+                  borderCurve: "continuous",
+                }}
+              />
+            ) : null}
+
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder={t("email")}
+              placeholderTextColor={colors.mutedForeground}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              textAlign={isRTL ? "right" : "left"}
               style={{
-                flex: 1,
-                minHeight: 48,
-                borderRadius: radius.pill,
-                backgroundColor: colors.primary,
-                alignItems: "center",
-                justifyContent: "center",
-                borderCurve: "continuous",
-                boxShadow: shadow.button,
-              }}
-            >
-              <Text selectable style={{ color: colors.inverseForeground, fontFamily: fonts.arabicBold }}>
-                {t("login")}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => submit("signup")}
-              disabled={Boolean(loading)}
-              style={{
-                flex: 1,
-                minHeight: 48,
-                borderRadius: radius.pill,
-                backgroundColor: "transparent",
-                alignItems: "center",
-                justifyContent: "center",
+                minHeight: 52,
+                borderRadius: radius.xl,
                 borderWidth: 1,
-                borderColor: colors.primary,
+                borderColor: colors.border,
+                backgroundColor: colors.input,
+                color: colors.foreground,
+                fontFamily: isRTL ? fonts.arabic : fonts.body,
+                fontSize: 16,
+                paddingHorizontal: 14,
                 borderCurve: "continuous",
               }}
-            >
-              <Text selectable style={{ color: colors.primary, fontFamily: fonts.arabicBold }}>
-                {t("createAccount")}
-              </Text>
-            </Pressable>
-          </View>
+            />
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              placeholder={t("password")}
+              placeholderTextColor={colors.mutedForeground}
+              secureTextEntry
+              textAlign={isRTL ? "right" : "left"}
+              style={{
+                minHeight: 52,
+                borderRadius: radius.xl,
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: colors.input,
+                color: colors.foreground,
+                fontFamily: isRTL ? fonts.arabic : fonts.body,
+                fontSize: 16,
+                paddingHorizontal: 14,
+                borderCurve: "continuous",
+              }}
+            />
+          </Animated.View>
+          <Pressable
+            onPress={() => submit(authMode)}
+            disabled={Boolean(loading)}
+            style={{
+              minHeight: 50,
+              borderRadius: radius.pill,
+              backgroundColor: colors.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              borderCurve: "continuous",
+              boxShadow: shadow.button,
+            }}
+          >
+            <Text selectable style={{ color: colors.inverseForeground, fontFamily: fonts.arabicBold, fontSize: 16 }}>
+              {loading === authMode ? t("loading") : authMode === "signup" ? t("createAccount") : t("login")}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setAuthMode((current) => (current === "signin" ? "signup" : "signin"))}
+            style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}
+          >
+            <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, fontSize: 14 }}>
+              {authMode === "signin" ? t("needAccount") : t("haveAccount")}
+            </Text>
+          </Pressable>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(220).duration(320)}>
           <Text
             selectable
             style={{
-              color: colors.muted,
+              color: colors.secondaryForeground,
               fontFamily: isRTL ? fonts.arabic : fonts.body,
               fontSize: 12,
               textAlign: "center",

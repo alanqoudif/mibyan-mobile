@@ -170,7 +170,7 @@ export default function SettingsScreen() {
               <Text selectable style={{ color: colors.foreground, fontFamily: fonts.arabicBold, fontSize: 20 }}>
                 {displayName}
               </Text>
-              <Text selectable style={{ color: colors.muted, fontFamily: fonts.body, textAlign: isRTL ? "right" : "left" }}>
+              <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.body, textAlign: isRTL ? "right" : "left" }}>
                 {email}
               </Text>
               <Text selectable style={{ color: colors.primaryGlow, fontFamily: fonts.arabic, fontSize: 13 }}>
@@ -187,7 +187,7 @@ export default function SettingsScreen() {
                   value={nameDraft}
                   onChangeText={setNameDraft}
                   placeholder={t("editName")}
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={colors.mutedForeground}
                   textAlign={isRTL ? "right" : "left"}
                   style={{
                     flex: 1,
@@ -196,6 +196,7 @@ export default function SettingsScreen() {
                     backgroundColor: colors.controlPressed,
                     color: colors.foreground,
                     fontFamily: isRTL ? fonts.arabic : fonts.body,
+                    fontSize: 16,
                     paddingHorizontal: 12,
                     borderCurve: "continuous",
                   }}
@@ -231,7 +232,7 @@ export default function SettingsScreen() {
             <Text selectable style={{ flex: 1, color: colors.foreground, fontFamily: fonts.arabicBold, textAlign: isRTL ? "right" : "left" }}>
               {t("messagesThisMonth")}
             </Text>
-            <Text selectable style={{ color: colors.muted, fontFamily: fonts.body, fontVariant: ["tabular-nums"] }}>
+            <Text selectable style={{ color: colors.secondaryForeground, fontFamily: fonts.body, fontVariant: ["tabular-nums"] }}>
               {isGuest ? "—" : (usageQuery.data ?? "…")}
             </Text>
           </View>
@@ -305,7 +306,7 @@ function SettingsSection({
       <Text
         selectable
         style={{
-          color: colors.muted,
+          color: colors.secondaryForeground,
           fontFamily: fonts.arabicBold,
           fontSize: 13,
           textAlign: "right",

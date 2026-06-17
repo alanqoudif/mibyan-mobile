@@ -108,7 +108,7 @@ export default function HomeScreen() {
 
         <View style={{ paddingHorizontal: 20, gap: 10 }}>
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={{ color: colors.muted, fontFamily: fonts.arabicBold, fontSize: 13 }}>{t("recentChats")}</Text>
+            <Text style={{ color: colors.secondaryForeground, fontFamily: fonts.arabicBold, fontSize: 13 }}>{t("recentChats")}</Text>
             <Pressable onPress={() => router.push("/dev/(tabs)/projects")} hitSlop={8}>
               <Text style={{ color: colors.primary, fontFamily: fonts.arabic, fontSize: 14 }}>{t("seeAll")}</Text>
             </Pressable>
@@ -125,7 +125,7 @@ export default function HomeScreen() {
                 borderCurve: "continuous",
               }}
             >
-              <Text style={{ color: colors.muted, fontFamily: fonts.arabic, textAlign: isRTL ? "right" : "left" }}>
+              <Text style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, textAlign: isRTL ? "right" : "left" }}>
                 {t("noChatsYet")}
               </Text>
             </View>
@@ -161,7 +161,7 @@ export default function HomeScreen() {
                       >
                         {item.title || t("conversation")}
                       </Text>
-                      <Text style={{ color: colors.muted, fontFamily: fonts.arabic, fontSize: 12, marginStart: 8 }}>
+                      <Text style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, fontSize: 12, marginStart: 8 }}>
                         {relativeArabicTime(item.updated_at)}
                       </Text>
                     </Pressable>

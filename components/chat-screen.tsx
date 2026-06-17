@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { KeyboardAvoidingView, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
+import { DrawerActions } from "@react-navigation/native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
 import { ChatComposer } from "@/components/chat/chat-composer";
-import { ChatDrawer } from "@/components/chat/chat-drawer";
 import { ChatMessageList } from "@/components/chat/chat-message-list";
 import { ChatTopBar } from "@/components/chat/chat-top-bar";
 import { ChatSuggestions } from "@/components/chat-suggestions";
@@ -19,9 +18,7 @@ import type { Message } from "@/types/models";
 export function ChatScreen({ conversationId, initialPrompt }: { conversationId?: string; initialPrompt?: string }) {
   const { t } = useLocale();
   const { colors } = useColors();
-
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerSearch, setDrawerSearch] = useState("");
+  const navigation = useNavigation();
 
   const {
     input,
@@ -58,7 +55,6 @@ export function ChatScreen({ conversationId, initialPrompt }: { conversationId?:
 
   function startNewChat() {
     impact();
-    setDrawerOpen(false);
     router.replace("/chat");
   }
 
@@ -72,7 +68,7 @@ export function ChatScreen({ conversationId, initialPrompt }: { conversationId?:
         title={modelName}
         onOpenMenu={() => {
           impact();
-          setDrawerOpen(true);
+          navigation.getParent()?.dispatch(DrawerActions.openDrawer());
         }}
         onNewChat={startNewChat}
         onTitlePress={openModelPicker}
@@ -128,14 +124,6 @@ export function ChatScreen({ conversationId, initialPrompt }: { conversationId?:
         inputRef={inputRef}
         disabled={sendMutation.isPending || regenerateMutation.isPending}
         streaming={streaming}
-      />
-
-      <ChatDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        activeConversationId={activeConversationId}
-        search={drawerSearch}
-        onSearchChange={setDrawerSearch}
       />
     </KeyboardAvoidingView>
   );

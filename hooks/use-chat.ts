@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Keyboard } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -78,6 +78,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
   const [modelName, setModelName] = useState(t("modelDefault"));
   const [selectedModel, setSelectedModel] = useState<ModelPreference>("default");
   const [lastPrompt, setLastPrompt] = useState<string | null>(null);
+  const resolvedConversationId = conversationId ?? activeConversationId;
 
   const streaming = generationState === "thinking" || generationState === "streaming";
 
@@ -97,13 +98,13 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
   );
 
   const conversationQuery = useQuery({
-    enabled: Boolean(conversationId) && !isGuest,
-    queryKey: ["conversation", conversationId],
+    enabled: Boolean(resolvedConversationId) && !isGuest,
+    queryKey: ["conversation", resolvedConversationId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("conversations")
         .select("*")
-        .eq("id", conversationId)
+        .eq("id", resolvedConversationId)
         .single();
       if (error) throw error;
       return data as Conversation;
@@ -111,9 +112,9 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
   });
 
   const messagesQuery = useQuery({
-    enabled: Boolean(conversationId),
-    queryKey: ["messages", conversationId, isGuest],
-    queryFn: async () => getLocalMessages(conversationId!),
+    enabled: Boolean(resolvedConversationId),
+    queryKey: ["messages", resolvedConversationId, isGuest],
+    queryFn: async () => getLocalMessages(resolvedConversationId!),
   });
 
   useEffect(() => {
@@ -329,11 +330,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
     mutationFn: (prompt: string) => runGeneration({ prompt }),
     onSuccess: async ({ conversationId: id }) => {
       resetGeneration();
-      setLocalMessages([]);
       notifySuccess();
-      if (!conversationId) {
-        router.replace(`/chat/${id}`);
-      }
       await queryClient.invalidateQueries({ queryKey: ["messages", id] });
       await queryClient.invalidateQueries({ queryKey: ["conversation", id] });
       await queryClient.invalidateQueries({ queryKey: ["local-conversations"] });
@@ -381,7 +378,6 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
     },
     onSuccess: async () => {
       resetGeneration();
-      setLocalMessages([]);
       if (activeConversationId) {
         await queryClient.invalidateQueries({ queryKey: ["messages", activeConversationId] });
         await queryClient.invalidateQueries({ queryKey: ["local-conversations"] });
@@ -432,13 +428,13 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
     [regenerateMutation, streaming],
   );
 
-  const loading = Boolean(conversationId) && messagesQuery.isLoading;
+  const loading = Boolean(resolvedConversationId) && messagesQuery.isLoading && messages.length === 0;
 
   const initialPromptSent = useRef(false);
   useEffect(() => {
     if (
       initialPrompt &&
-      !conversationId &&
+      !resolvedConversationId &&
       !initialPromptSent.current &&
       !loading &&
       messages.length === 0
@@ -446,7 +442,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
       initialPromptSent.current = true;
       handleSend(initialPrompt);
     }
-  }, [initialPrompt, conversationId, loading, messages.length, handleSend]);
+  }, [initialPrompt, resolvedConversationId, loading, messages.length, handleSend]);
 
   return {
     input,

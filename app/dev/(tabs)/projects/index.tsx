@@ -151,7 +151,7 @@ export default function ProjectsScreen() {
                             selectable
                             numberOfLines={2}
                             style={{
-                              color: colors.muted,
+                              color: colors.secondaryForeground,
                               fontFamily: fonts.arabic,
                               lineHeight: 20,
                               textAlign: "right",
@@ -164,7 +164,7 @@ export default function ProjectsScreen() {
                         <Text
                           selectable
                           style={{
-                            color: colors.muted,
+                            color: colors.secondaryForeground,
                             fontFamily: fonts.arabic,
                             fontSize: 12,
                             fontVariant: ["tabular-nums"],

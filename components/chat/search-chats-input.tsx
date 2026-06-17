@@ -31,18 +31,18 @@ export function SearchChatsInput({ value, onChangeText }: SearchChatsInputProps)
         borderCurve: "continuous",
       }}
     >
-      <SFSymbol name="magnifyingglass" size={16} tintColor={colors.muted} weight="medium" />
+      <SFSymbol name="magnifyingglass" size={16} tintColor={colors.mutedForeground} weight="medium" />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={t("searchChats")}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={colors.mutedForeground}
         textAlign={isRTL ? "right" : "left"}
         style={{
           flex: 1,
           color: colors.foreground,
           fontFamily: isRTL ? fonts.arabic : fonts.body,
-          fontSize: 15,
+          fontSize: 16,
           paddingVertical: 8,
         }}
         autoCorrect={false}

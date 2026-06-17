@@ -123,7 +123,7 @@ export function ChatMessageList({
         onLayout={() => scrollToEnd(false)}
         refreshControl={
           onRefresh ? (
-            <RefreshControl tintColor={colors.muted} refreshing={Boolean(refreshing)} onRefresh={onRefresh} />
+            <RefreshControl tintColor={colors.mutedForeground} refreshing={Boolean(refreshing)} onRefresh={onRefresh} />
           ) : undefined
         }
         onScroll={(event) => {

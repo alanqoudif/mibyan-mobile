@@ -1,7 +1,7 @@
 import "@/global.css";
 import "react-native-gesture-handler";
 
-import { View } from "react-native";
+import { I18nManager, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Stack } from "expo-router/stack";
 import {
@@ -10,6 +10,7 @@ import {
   useFonts as useInterFonts,
 } from "@expo-google-fonts/inter";
 import {
+  Tajawal_400Regular,
   Tajawal_500Medium,
   Tajawal_700Bold,
   useFonts as useTajawalFonts,
@@ -24,6 +25,9 @@ import { AppQueryProvider } from "@/providers/query-provider";
 import { AppThemeProvider, useColors, useNavigationThemeOptions } from "@/providers/theme-provider";
 import { ToastProvider } from "@/providers/toast-provider";
 
+I18nManager.allowRTL(true);
+I18nManager.forceRTL(true);
+
 function RootNavigator() {
   const screenOptions = useNavigationThemeOptions();
 
@@ -34,8 +38,7 @@ function RootNavigator() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="auth" options={{ headerShown: false }} />
-        <Stack.Screen name="chat" options={{ headerShown: false }} />
-        <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="dev" options={{ headerShown: false }} />
         <Stack.Screen name="project/[id]" options={{ headerLargeTitle: false, title: "مشروع" }} />
         <Stack.Screen
@@ -65,7 +68,11 @@ function SplashWhileLoadingFonts() {
 
 export default function RootLayout() {
   const [interLoaded] = useInterFonts({ Inter_400Regular, Inter_600SemiBold });
-  const [tajawalLoaded] = useTajawalFonts({ Tajawal_500Medium, Tajawal_700Bold });
+  const [tajawalLoaded] = useTajawalFonts({
+    Tajawal_400Regular,
+    Tajawal_500Medium,
+    Tajawal_700Bold,
+  });
 
   if (!interLoaded || !tajawalLoaded) {
     return (

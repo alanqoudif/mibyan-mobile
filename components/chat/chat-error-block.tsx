@@ -25,7 +25,7 @@ export function ChatErrorBlock({ message, isRTL, onRetry }: ChatErrorBlockProps)
     >
       <Text
         style={{
-          color: colors.muted,
+          color: colors.secondaryForeground,
           fontFamily: isRTL ? fonts.arabic : fonts.body,
           fontSize: 15,
           lineHeight: 22,

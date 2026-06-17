@@ -67,7 +67,7 @@ export function VoiceModeScreen({ onTranscript }: VoiceModeScreenProps) {
             </Text>
             <Text
               style={{
-                color: colors.muted,
+                color: colors.secondaryForeground,
                 fontFamily: isRTL ? fonts.arabic : fonts.body,
                 fontSize: 15,
                 textAlign: "center",
@@ -115,7 +115,7 @@ export function VoiceModeScreen({ onTranscript }: VoiceModeScreenProps) {
             </Pressable>
           </View>
 
-          <Text style={{ color: colors.muted, fontFamily: fonts.arabic, fontSize: 15 }}>
+          <Text style={{ color: colors.secondaryForeground, fontFamily: fonts.arabic, fontSize: 15 }}>
             {listening ? t("listening") : t("tapToSpeak")}
           </Text>
         </View>

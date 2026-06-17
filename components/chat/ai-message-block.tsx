@@ -43,7 +43,7 @@ export function AIMessageBlock({
     <View style={{ paddingVertical: 6 }}>
       <Text
         style={{
-          color: colors.muted,
+          color: colors.secondaryForeground,
           fontFamily: isRTL ? fonts.arabic : fonts.body,
           fontSize: 16,
           lineHeight: 24,
