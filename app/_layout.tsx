@@ -10,11 +10,12 @@ import {
   useFonts as useInterFonts,
 } from "@expo-google-fonts/inter";
 import {
-  Tajawal_400Regular,
-  Tajawal_500Medium,
-  Tajawal_700Bold,
-  useFonts as useTajawalFonts,
-} from "@expo-google-fonts/tajawal";
+  NotoSansArabic_400Regular,
+  NotoSansArabic_500Medium,
+  NotoSansArabic_700Bold,
+  useFonts as useNotoArabicFonts,
+} from "@expo-google-fonts/noto-sans-arabic";
+import { useFonts as useBrandFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { OfflineBanner } from "@/components/offline-banner";
@@ -68,13 +69,15 @@ function SplashWhileLoadingFonts() {
 
 export default function RootLayout() {
   const [interLoaded] = useInterFonts({ Inter_400Regular, Inter_600SemiBold });
-  const [tajawalLoaded] = useTajawalFonts({
-    Tajawal_400Regular,
-    Tajawal_500Medium,
-    Tajawal_700Bold,
+  // Mibyan system fonts: Inter + Noto Sans Arabic for the UI, Thmanyah for the Arabic greeting only.
+  const [arabicLoaded] = useNotoArabicFonts({
+    NotoSansArabic_400Regular,
+    NotoSansArabic_500Medium,
+    NotoSansArabic_700Bold,
   });
+  const [brandLoaded] = useBrandFonts({ "Thmanyah-Bold": require("../assets/fonts/Thmanyah-Bold.otf") });
 
-  if (!interLoaded || !tajawalLoaded) {
+  if (!interLoaded || !arabicLoaded || !brandLoaded) {
     return (
       <SafeAreaProvider>
         <AppThemeProvider>

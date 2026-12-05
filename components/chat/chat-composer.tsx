@@ -52,32 +52,20 @@ export function ChatComposer({
         backgroundColor: colors.bg,
       }}
     >
+      {/* Two rows, like the web app: the text on top, the tools under it. */}
       <View
         style={{
-          flexDirection: isRTL ? "row-reverse" : "row",
-          alignItems: "flex-end",
-          gap: 6,
-          borderRadius: radius.xl,
+          borderRadius: radius["2xl"],
           backgroundColor: colors.input,
           borderWidth: 1,
           borderColor: colors.border,
-          paddingHorizontal: 7,
-          paddingVertical: 6,
-          minHeight: 52,
+          paddingHorizontal: 8,
+          paddingTop: 6,
+          paddingBottom: 8,
           boxShadow: shadow.input,
           borderCurve: "continuous",
         }}
       >
-        {onAttach ? (
-          <NativeIconButton
-            icon="plus"
-            onPress={onAttach}
-            size={36}
-            variant="plain"
-            accessibilityLabel={t("attach")}
-          />
-        ) : null}
-
         <TextInput
           ref={inputRef}
           value={value}
@@ -87,35 +75,55 @@ export function ChatComposer({
           multiline
           textAlign={isRTL ? "right" : "left"}
           style={{
-            flex: 1,
-            minHeight: 36,
-            maxHeight: 120,
+            minHeight: 44,
+            maxHeight: 140,
             color: colors.foreground,
             fontFamily: isRTL ? fonts.arabic : fonts.body,
             fontSize: 16,
-            paddingTop: 8,
-            paddingBottom: 8,
-            paddingHorizontal: 4,
-            textAlignVertical: "center",
+            lineHeight: 24,
+            paddingTop: 10,
+            paddingBottom: 4,
+            paddingHorizontal: 8,
+            textAlignVertical: "top",
           }}
           onSubmitEditing={onSend}
           blurOnSubmit={false}
           editable={!disabled}
         />
 
-        {streaming ? (
-          <StopGeneratingButton onPress={onStop} />
-        ) : canSend ? (
-          <SendButton onPress={onSend} />
-        ) : (
-          <NativeIconButton
-            icon="mic"
-            onPress={openVoice}
-            size={36}
-            variant="plain"
-            accessibilityLabel={t("voiceMode")}
-          />
-        )}
+        <View
+          style={{
+            flexDirection: isRTL ? "row-reverse" : "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          {onAttach ? (
+            <NativeIconButton
+              icon="plus"
+              onPress={onAttach}
+              size={40}
+              variant="plain"
+              accessibilityLabel={t("attach")}
+            />
+          ) : (
+            <View />
+          )}
+
+          {streaming ? (
+            <StopGeneratingButton onPress={onStop} />
+          ) : canSend ? (
+            <SendButton onPress={onSend} />
+          ) : (
+            <NativeIconButton
+              icon="mic"
+              onPress={openVoice}
+              size={40}
+              variant="plain"
+              accessibilityLabel={t("voiceMode")}
+            />
+          )}
+        </View>
       </View>
     </View>
   );

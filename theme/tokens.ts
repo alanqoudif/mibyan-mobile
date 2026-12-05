@@ -73,8 +73,9 @@ export const darkTheme = {
 } as const;
 
 export const brand = {
-  atlasBlue: "#5B8DEF",
-  atlasBlueSoft: "#9CC2F5",
+  /** Mibyan brand blue (oklch 0.56 0.17 250): live AI, links and focus only. */
+  atlasBlue: "#0068BD",
+  atlasBlueSoft: "#6CB2F5",
   orbitalGold: "#E0B86B",
   cream: "#F4F1EA",
 } as const;
@@ -84,20 +85,21 @@ export const gradients = {
   aurora: [brand.atlasBlue, brand.atlasBlueSoft, brand.orbitalGold],
 } as const;
 
+// Mibyan system: a hairline border separates; shadows only lift a hair (no coloured glows).
 const lightShadows = {
-  glow: `0 20px 80px -20px ${withAlpha(brand.atlasBlue, 0.25)}`,
-  card: `0 8px 30px -12px ${withAlpha(lightTheme.foreground, 0.12)}`,
-  soft: `0 2px 12px ${withAlpha(lightTheme.foreground, 0.07)}`,
-  input: `0 8px 24px ${withAlpha(lightTheme.foreground, 0.1)}`,
+  glow: `0 1px 2px ${withAlpha(lightTheme.foreground, 0.05)}`,
+  card: `0 1px 2px ${withAlpha(lightTheme.foreground, 0.05)}`,
+  soft: `0 1px 2px ${withAlpha(lightTheme.foreground, 0.05)}`,
+  input: `0 1px 2px ${withAlpha(lightTheme.foreground, 0.04)}, 0 8px 24px ${withAlpha(lightTheme.foreground, 0.05)}`,
   button: `0 1px 4px ${withAlpha(lightTheme.foreground, 0.08)}`,
   bubble: `0 1px 10px ${withAlpha(lightTheme.foreground, 0.06)}`,
 } as const;
 
 const darkShadows = {
-  glow: `0 20px 80px -20px ${withAlpha(brand.atlasBlue, 0.22)}`,
-  card: `0 8px 30px -12px ${withAlpha(darkTheme.background, 0.55)}`,
-  soft: `0 2px 12px ${withAlpha(darkTheme.background, 0.35)}`,
-  input: `0 8px 24px ${withAlpha(darkTheme.background, 0.45)}`,
+  glow: `0 1px 2px ${withAlpha(darkTheme.background, 0.3)}`,
+  card: `0 1px 2px ${withAlpha(darkTheme.background, 0.3)}`,
+  soft: `0 1px 2px ${withAlpha(darkTheme.background, 0.3)}`,
+  input: `0 1px 2px ${withAlpha(darkTheme.background, 0.3)}, 0 8px 24px ${withAlpha(darkTheme.background, 0.45)}`,
   button: `0 1px 4px ${withAlpha(darkTheme.background, 0.3)}`,
   bubble: `0 1px 10px ${withAlpha(darkTheme.background, 0.25)}`,
 } as const;
@@ -105,20 +107,22 @@ const darkShadows = {
 export const shadows = lightShadows;
 
 export const fonts = {
-  arabic: "Tajawal_400Regular",
-  arabicMedium: "Tajawal_500Medium",
-  arabicBold: "Tajawal_700Bold",
-  brand: "Tajawal_700Bold",
+  arabic: "NotoSansArabic_400Regular",
+  arabicMedium: "NotoSansArabic_500Medium",
+  arabicBold: "NotoSansArabic_700Bold",
+  /** Thmanyah: Arabic brand moments only (the new-chat greeting). */
+  brand: "Thmanyah-Bold",
   body: "Inter_400Regular",
   bodySemiBold: "Inter_600SemiBold",
 } as const;
 
+/** Mibyan mobile radii: controls 12, cards 18, sheets and the composer 26; pills for chips. */
 export const radius = {
-  sm: 6,
-  md: 10,
-  lg: 14,
+  sm: 8,
+  md: 12,
+  lg: 16,
   xl: 18,
-  "2xl": 22,
+  "2xl": 26,
   pill: 999,
 } as const;
 

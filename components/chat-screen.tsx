@@ -16,7 +16,7 @@ import { fonts } from "@/theme/tokens";
 import type { Message } from "@/types/models";
 
 export function ChatScreen({ conversationId, initialPrompt }: { conversationId?: string; initialPrompt?: string }) {
-  const { t } = useLocale();
+  const { t, isRTL } = useLocale();
   const { colors } = useColors();
   const navigation = useNavigation();
 
@@ -81,7 +81,7 @@ export function ChatScreen({ conversationId, initialPrompt }: { conversationId?:
           <Skeleton height={54} width="58%" />
         </View>
       ) : isEmpty ? (
-        <View style={{ flex: 1, justifyContent: "center", gap: 24, paddingHorizontal: 16, paddingBottom: 36 }}>
+        <View style={{ flex: 1, justifyContent: "flex-end", gap: 20, paddingBottom: 8 }}>
           <Animated.View
             entering={FadeIn.duration(400)}
             style={{ alignItems: "center", paddingHorizontal: 8 }}
@@ -90,9 +90,11 @@ export function ChatScreen({ conversationId, initialPrompt }: { conversationId?:
               selectable
               style={{
                 color: colors.foreground,
-                fontFamily: fonts.arabicBold,
-                fontSize: 30,
-                letterSpacing: -0.3,
+                // Arabic greets in Thmanyah (the brand voice); English in the UI face, like the web app.
+                fontFamily: isRTL ? fonts.brand : fonts.body,
+                fontSize: isRTL ? 28 : 26,
+                lineHeight: isRTL ? 42 : 32,
+                letterSpacing: isRTL ? 0 : -0.3,
                 textAlign: "center",
               }}
             >
