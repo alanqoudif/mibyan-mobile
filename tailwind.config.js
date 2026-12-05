@@ -16,8 +16,8 @@ module.exports = {
         destructive: "#E5484D",
       },
       fontFamily: {
-        arabic: ["Tajawal_500Medium"],
-        arabicBold: ["Tajawal_700Bold"],
+        arabic: ["NotoSansArabic_500Medium"],
+        arabicBold: ["NotoSansArabic_700Bold"],
         body: ["Inter_400Regular"],
       },
     },
