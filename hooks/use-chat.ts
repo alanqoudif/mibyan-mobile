@@ -19,6 +19,7 @@ import {
   titleFromInput,
 } from "@/lib/chat-storage";
 import { registerAttachmentHandler } from "@/lib/chat-attachment";
+import { conversationListKey } from "@/lib/query-keys";
 import { getModelPreference, type ModelPreference } from "@/lib/preferences";
 import { impact, notifySuccess } from "@/lib/haptics";
 import { useLocale } from "@/providers/locale-provider";
@@ -66,6 +67,9 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
   const inputRef = useRef<TextInput>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sendLockRef = useRef(false);
+  // The error handler runs with the options of the render that called mutate, where the
+  // streaming ids were still unset; refs give it the ids of the generation that failed.
+  const generationRef = useRef<{ assistantId: string; conversationId: string } | null>(null);
 
   const [input, setInput] = useState("");
   const [localMessages, setLocalMessages] = useState<Message[]>([]);
@@ -198,7 +202,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
           }
         }
         setActiveConversationId(currentId);
-        void queryClient.invalidateQueries({ queryKey: ["local-conversations"] });
+        void queryClient.invalidateQueries({ queryKey: conversationListKey });
       }
 
       let historyMessages = messages;
@@ -251,6 +255,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
       setGenerationState("thinking");
       setStreamingLabel(t("thinking"));
       setStreamingMessageId(assistantMessage.id);
+      generationRef.current = { assistantId: assistantMessage.id, conversationId: currentId };
 
       abortRef.current = new AbortController();
       let assistantText = "";
@@ -333,7 +338,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
       notifySuccess();
       await queryClient.invalidateQueries({ queryKey: ["messages", id] });
       await queryClient.invalidateQueries({ queryKey: ["conversation", id] });
-      await queryClient.invalidateQueries({ queryKey: ["local-conversations"] });
+      await queryClient.invalidateQueries({ queryKey: conversationListKey });
       inputRef.current?.focus();
     },
     onError: async (error, prompt) => {
@@ -342,21 +347,21 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
         return;
       }
 
+      const failed = generationRef.current;
       resetGeneration();
-      setFailedAssistantId(streamingMessageId);
+      setFailedAssistantId(failed?.assistantId ?? null);
       setFailedErrorMessage(formatChatError(error, t));
       setLastPrompt(prompt);
 
-      setLocalMessages((items) =>
-        items.map((message) =>
-          message.id === streamingMessageId
-            ? { ...message, content: "", metadata: { error: true } }
-            : message,
-        ),
-      );
-
-      if (streamingMessageId && activeConversationId) {
-        await deleteLocalMessage(streamingMessageId, activeConversationId).catch(() => {});
+      if (failed) {
+        setLocalMessages((items) =>
+          items.map((message) =>
+            message.id === failed.assistantId
+              ? { ...message, content: "", metadata: { error: true } }
+              : message,
+          ),
+        );
+        await deleteLocalMessage(failed.assistantId, failed.conversationId).catch(() => {});
       }
 
       showToast(formatChatError(error, t));
@@ -380,7 +385,7 @@ export function useChat(conversationId?: string, initialPrompt?: string) {
       resetGeneration();
       if (activeConversationId) {
         await queryClient.invalidateQueries({ queryKey: ["messages", activeConversationId] });
-        await queryClient.invalidateQueries({ queryKey: ["local-conversations"] });
+        await queryClient.invalidateQueries({ queryKey: conversationListKey });
       }
     },
     onError: (error) => {

@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { relativeArabicTime } from "@/lib/dates";
 import { getLocalConversations } from "@/lib/chat-storage";
 import { impact } from "@/lib/haptics";
+import { conversationListKey } from "@/lib/query-keys";
 import { useLocale } from "@/providers/locale-provider";
 import { useColors } from "@/providers/theme-provider";
 import { supabase } from "@/lib/supabase";
@@ -25,7 +26,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
   const recentQuery = useQuery({
-    queryKey: ["local-conversations", isGuest],
+    queryKey: [...conversationListKey, "recent", isGuest],
     queryFn: async () => {
       const local = await getLocalConversations();
 

@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChatHistoryItem } from "@/components/chat/chat-history-item";
+import { SearchChatsInput } from "@/components/chat/search-chats-input";
 import { useAuth } from "@/hooks/use-auth";
 import { filterConversations, groupConversationsByDate } from "@/lib/chat-history";
 import { deleteLocalConversation, getLocalConversations } from "@/lib/chat-storage";
 import { impact } from "@/lib/haptics";
+import { conversationListKey } from "@/lib/query-keys";
 import { useLocale } from "@/providers/locale-provider";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -31,15 +34,18 @@ export function AppDrawer(props: DrawerContentProps) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const { user, session, isGuest, exitGuestMode } = useAuth();
-  const { t } = useLocale();
+  const { t, isRTL } = useLocale();
   const { theme } = useTheme();
+  const [search, setSearch] = useState("");
 
-  const displayName = isGuest ? "ضيف" : user?.user_metadata?.full_name || user?.email || "الحساب";
-  const email = isGuest ? "جلسة مؤقتة" : user?.email || "";
+  const row = isRTL ? "row-reverse" : "row";
+  const textAlign = isRTL ? "right" : "left";
+  const displayName = isGuest ? t("guest") : user?.user_metadata?.full_name || user?.email || t("account");
+  const email = isGuest ? t("guestSession") : user?.email || "";
   const activeConversationId = pathname.startsWith("/chat/") ? pathname.split("/chat/")[1] : undefined;
 
   const conversationsQuery = useQuery({
-    queryKey: ["drawer-conversations", isGuest, session?.user?.id],
+    queryKey: [...conversationListKey, "drawer", isGuest, session?.user?.id],
     queryFn: async () => {
       const local = await getLocalConversations();
 
@@ -79,7 +85,7 @@ export function AppDrawer(props: DrawerContentProps) {
       }
     },
     onSuccess: async (_, deletedId) => {
-      await queryClient.invalidateQueries({ queryKey: ["drawer-conversations"] });
+      await queryClient.invalidateQueries({ queryKey: conversationListKey });
       if (activeConversationId === deletedId) {
         props.navigation.closeDrawer();
         router.replace("/chat");
@@ -87,7 +93,9 @@ export function AppDrawer(props: DrawerContentProps) {
     },
   });
 
-  const sections = groupConversationsByDate(filterConversations(conversationsQuery.data ?? [], ""));
+  const allConversations = conversationsQuery.data ?? [];
+  const searching = search.trim().length > 0;
+  const sections = groupConversationsByDate(filterConversations(allConversations, search));
   const historyRows: HistoryRow[] = sections.flatMap((section) => [
     { type: "header" as const, key: section.key, title: t(section.titleKey) },
     ...section.data.map((conversation) => ({
@@ -124,8 +132,15 @@ export function AppDrawer(props: DrawerContentProps) {
     ]);
   }
 
-  async function signOut() {
+  function confirmSignOut() {
     impact();
+    Alert.alert(t("signOut"), t("signOutConfirm"), [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("signOut"), style: "destructive", onPress: () => void signOut() },
+    ]);
+  }
+
+  async function signOut() {
     if (isGuest) {
       await exitGuestMode();
     } else {
@@ -155,7 +170,7 @@ export function AppDrawer(props: DrawerContentProps) {
       >
         <View
           style={{
-            flexDirection: "row-reverse",
+            flexDirection: row,
             alignItems: "center",
             gap: 12,
           }}
@@ -185,10 +200,10 @@ export function AppDrawer(props: DrawerContentProps) {
                 fontFamily: fonts.brand,
                 fontSize: 24,
                 lineHeight: 30,
-                textAlign: "right",
+                textAlign,
               }}
             >
-              استفسرني
+              {t("mibyan")}
             </Text>
             <Text
               selectable
@@ -197,7 +212,7 @@ export function AppDrawer(props: DrawerContentProps) {
                 color: theme.mutedForeground,
                 fontFamily: fonts.arabic,
                 fontSize: 13,
-                textAlign: "right",
+                textAlign,
               }}
             >
               {displayName}
@@ -214,7 +229,7 @@ export function AppDrawer(props: DrawerContentProps) {
             backgroundColor: pressed ? theme.secondaryForeground : theme.foreground,
             borderWidth: 1,
             borderColor: pressed ? theme.secondaryForeground : theme.foreground,
-            flexDirection: "row-reverse",
+            flexDirection: row,
             alignItems: "center",
             justifyContent: "space-between",
             paddingHorizontal: 16,
@@ -222,7 +237,7 @@ export function AppDrawer(props: DrawerContentProps) {
           })}
         >
           <Text selectable style={{ color: theme.background, fontFamily: fonts.arabicBold, fontSize: 15 }}>
-            ابدأ محادثة جديدة
+            {t("startNewChat")}
           </Text>
           <Text selectable style={{ color: theme.background, fontFamily: fonts.bodySemiBold, fontSize: 24, lineHeight: 24 }}>
             +
@@ -231,11 +246,18 @@ export function AppDrawer(props: DrawerContentProps) {
       </View>
 
       <View style={{ flex: 1, paddingTop: 8 }}>
+        {allConversations.length > 0 ? (
+          <View style={{ paddingTop: 6 }}>
+            <SearchChatsInput value={search} onChangeText={setSearch} />
+          </View>
+        ) : null}
         <FlatList
           data={historyRows}
           keyExtractor={(item) => item.key}
           contentContainerStyle={{ paddingBottom: 18 }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           renderItem={({ item }) => {
             if (item.type === "header") {
               return (
@@ -245,7 +267,7 @@ export function AppDrawer(props: DrawerContentProps) {
                     color: theme.mutedForeground,
                     fontFamily: fonts.arabicBold,
                     fontSize: 12,
-                    textAlign: "right",
+                    textAlign,
                     paddingHorizontal: 16,
                     paddingTop: 14,
                     paddingBottom: 6,
@@ -266,14 +288,16 @@ export function AppDrawer(props: DrawerContentProps) {
             );
           }}
           ListEmptyComponent={
-            <View style={{ paddingHorizontal: 18, paddingTop: 20, gap: 8 }}>
-              <Text selectable style={{ color: theme.foreground, fontFamily: fonts.arabicBold, fontSize: 15, textAlign: "right" }}>
-                لا توجد محادثات بعد
-              </Text>
-              <Text selectable style={{ color: theme.mutedForeground, fontFamily: fonts.arabic, fontSize: 14, textAlign: "right", lineHeight: 22 }}>
-                ابدأ محادثة جديدة وستظهر كل محادثاتك هنا في مكان واحد.
-              </Text>
-            </View>
+            conversationsQuery.isPending ? null : (
+              <View style={{ paddingHorizontal: 18, paddingTop: 20, gap: 8 }}>
+                <Text selectable style={{ color: theme.foreground, fontFamily: fonts.arabicBold, fontSize: 15, textAlign }}>
+                  {searching ? t("noResults") : t("noChatsYet")}
+                </Text>
+                <Text selectable style={{ color: theme.mutedForeground, fontFamily: fonts.arabic, fontSize: 14, textAlign, lineHeight: 22 }}>
+                  {searching ? t("tryDifferentSearch") : t("drawerEmptyHint")}
+                </Text>
+              </View>
+            )
           }
         />
       </View>
@@ -287,7 +311,7 @@ export function AppDrawer(props: DrawerContentProps) {
           gap: 12,
         }}
       >
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <View style={{ flexDirection: row, alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <Pressable
             onPress={() => {
               impact();
@@ -305,13 +329,15 @@ export function AppDrawer(props: DrawerContentProps) {
               justifyContent: "center",
               borderCurve: "continuous",
             }}
+            accessibilityRole="button"
+            accessibilityLabel={t("settings")}
           >
             <SFSymbol name="gearshape.fill" size={18} tintColor={theme.foreground} />
           </Pressable>
 
-          <Pressable onPress={() => void signOut()}>
+          <Pressable onPress={confirmSignOut} accessibilityRole="button" hitSlop={8}>
             <Text selectable style={{ color: theme.destructive, fontFamily: fonts.arabicMedium, fontSize: 15 }}>
-              تسجيل الخروج
+              {t("signOut")}
             </Text>
           </Pressable>
         </View>

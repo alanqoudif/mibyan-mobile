@@ -1,10 +1,8 @@
 import { TextInput, View } from "react-native";
 import type { RefObject } from "react";
-import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { NativeIconButton } from "@/components/native-icon-button";
-import { impact } from "@/lib/haptics";
 import { useLocale } from "@/providers/locale-provider";
 import { useColors } from "@/providers/theme-provider";
 import { fonts, radius } from "@/theme/tokens";
@@ -37,11 +35,6 @@ export function ChatComposer({
   const { colors, shadow } = useColors();
   const { t, isRTL } = useLocale();
   const canSend = value.trim().length > 0 && !disabled && !streaming;
-
-  function openVoice() {
-    impact();
-    router.push("/chat/voice");
-  }
 
   return (
     <View
@@ -112,16 +105,8 @@ export function ChatComposer({
 
           {streaming ? (
             <StopGeneratingButton onPress={onStop} />
-          ) : canSend ? (
-            <SendButton onPress={onSend} />
           ) : (
-            <NativeIconButton
-              icon="mic"
-              onPress={openVoice}
-              size={40}
-              variant="plain"
-              accessibilityLabel={t("voiceMode")}
-            />
+            <SendButton onPress={onSend} disabled={!canSend} />
           )}
         </View>
       </View>

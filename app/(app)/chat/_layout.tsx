@@ -32,14 +32,6 @@ export default function ChatLayout() {
           contentStyle: { backgroundColor: "transparent" },
         }}
       />
-      <Stack.Screen
-        name="voice"
-        options={{
-          presentation: "fullScreenModal",
-          headerShown: false,
-          animation: "slide_from_bottom",
-        }}
-      />
     </Stack>
   );
 }

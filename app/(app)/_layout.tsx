@@ -2,10 +2,12 @@ import type { ComponentProps } from "react";
 import { Drawer } from "expo-router/drawer";
 
 import { AppDrawer } from "@/components/AppDrawer";
+import { useLocale } from "@/providers/locale-provider";
 import { useTheme } from "@/theme/ThemeProvider";
 
 export default function AppLayout() {
   const { theme } = useTheme();
+  const { isRTL } = useLocale();
 
   return (
     <Drawer
@@ -13,7 +15,7 @@ export default function AppLayout() {
       screenOptions={{
         headerShown: false,
         drawerType: "front",
-        drawerPosition: "right",
+        drawerPosition: isRTL ? "right" : "left",
         drawerStyle: { width: 312, backgroundColor: theme.sidebar },
         overlayColor: theme.overlay,
         swipeEdgeWidth: 24,
